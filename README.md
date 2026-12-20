@@ -1,97 +1,107 @@
 # Forest Berry — site de pedidos
 
-Site de pedidos para açaí e lanches: montagem de açaí, carrinho, Pix (QR + copia e cola) e envio pelo WhatsApp.
+Site de pedidos para açaí e lanches: montagem de açaí, carrinho, **Pix**, **Mercado Pago (Checkout Pro)** e envio pelo WhatsApp.
 
-Feito para publicar de graça no **GitHub Pages**, **Netlify** ou **Cloudflare Pages**.
+**Endereço:** modo manual gratuito por padrão (sem Google Maps / sem API paga). Validação leve: rua + cidade obrigatórios na entrega; telefone opcional com checagem básica de formato.
 
 ## Estrutura
 
 ```
 forest-berry/
-├── index.html          # Página principal
-├── css/
-│   └── styles.css
+├── index.html
+├── css/styles.css
 ├── js/
-│   ├── config.js       # WhatsApp, Pix, nome da loja (edite aqui)
-│   ├── menu-data.js    # Cardápio e preços
-│   ├── pix.js          # Gera código Pix
-│   ├── cart.js         # Carrinho
-│   └── app.js          # Interface e eventos
-├── assets/             # Logo e fotos do cardápio (opcional)
-└── README.md
+│   ├── config.js       ← edite WhatsApp, Pix, Mercado Pago (Google opcional)
+│   ├── menu-data.js    ← cardápio e preços
+│   ├── maps.js         ← Google Places opcional; sem chave = manual
+│   ├── mercadopago.js  ← checkout automático
+│   ├── pix.js
+│   ├── cart.js
+│   └── app.js
+├── api/
+│   └── create-preference.js   ← função Vercel
+├── netlify/functions/
+│   └── create-preference.js   ← função Netlify
+└── assets/
+    └── logo-forest-berry.png  ← logo oficial
 ```
 
-## Configurar antes de publicar
-
-Edite `js/config.js`:
+## 1) Configurar `js/config.js`
 
 ```js
-whatsapp: "5513988647645",   // DDI + DDD + número
-pixKey: "sua-chave-pix",     // telefone, CPF, e-mail ou chave aleatória
+whatsapp: "5513988647645",
+pixKey: "sua-chave-pix",
 merchantName: "Forest Berry",
-merchantCity: "SAO PAULO",   // sem acento, máx. 15 caracteres
+merchantCity: "SAO PAULO",
+deliveryFee: 8,
+
+// Google Maps — OPCIONAL. Deixe "" para endereço 100% grátis
+googleMapsApiKey: "",
+
+// Mercado Pago
+mpPublicKey: "APP_USR-...",
+mpApiUrl: "/api/create-preference",
+mpPaymentLink: "",
 ```
 
-Preços e itens: `js/menu-data.js`.
+## 2) Endereço (manual / grátis)
 
-Imagens opcionais em `assets/`:
+Por padrão **não há Google Maps**. O cliente digita:
 
-- `logo-forest-berry.png`
-- `cardapio-acai.jpg`
-- `cardapio-lanches.jpg`
+- Rua, número e bairro (obrigatório na entrega)
+- Cidade (obrigatório)
+- Complemento e telefone (opcionais)
 
-## Publicar de graça
+Validação leve no navegador (sem API):
 
-### 1) GitHub Pages (mais simples)
+- Rua com pelo menos 5 caracteres
+- Cidade preenchida
+- Se informar telefone, checa quantidade de dígitos (10–13)
 
-1. Crie um repositório no GitHub (ex.: `forest-berry`).
-2. Envie esta pasta para o repositório.
-3. Em **Settings → Pages**:
-   - Source: **Deploy from a branch**
-   - Branch: `main` (ou `master`), pasta `/ (root)`
-4. Aguarde 1–2 minutos. O site fica em:
-   `https://SEU-USUARIO.github.io/forest-berry/`
+Se quiser autocomplete do Google no futuro, preencha `googleMapsApiKey` (Maps JavaScript API + Places API). O pedido **não** fica bloqueado sem validação Google.
 
-Se o repositório se chamar `SEU-USUARIO.github.io`, o site fica na raiz do domínio.
+## 3) Mercado Pago — checkout automático
 
-### 2) Netlify (arrastar e soltar)
+O **Access Token nunca vai no frontend**. Ele fica só no servidor (Vercel/Netlify).
 
-1. Acesse [netlify.com](https://www.netlify.com) e entre com GitHub (ou e-mail).
-2. **Add new site → Deploy manually** e arraste a pasta do projeto.
-3. Ou conecte o repositório GitHub e deixe o build vazio (site estático).
-4. Domínio gratuito: `alguma-coisa.netlify.app` (pode personalizar).
+### Credenciais
 
-### 3) Cloudflare Pages
+1. https://www.mercadopago.com.br/developers/panel/app
+2. Crie uma aplicação
+3. Public Key → `mpPublicKey` no `config.js`
+4. Access Token → variável de ambiente `MP_ACCESS_TOKEN`
 
-1. [pages.cloudflare.com](https://pages.cloudflare.com)
-2. Conecte o GitHub e escolha o repositório.
-3. Build command: deixe vazio. Output directory: `/`
-4. Deploy. Domínio: `projeto.pages.dev`
+### Deploy
 
-## Testar no computador
+- **Vercel:** `mpApiUrl: "/api/create-preference"`
+- **Netlify:** `mpApiUrl: "/.netlify/functions/create-preference"`
 
-Abra o `index.html` no navegador **ou** sirva a pasta:
+### Fluxo
+
+1. Monta o pedido  
+2. **Pagar agora no Mercado Pago** (ou Pix / dinheiro / cartão)  
+3. Marca **Já realizei o pagamento** se aplicável  
+4. **Enviar pelo WhatsApp**
+
+## 4) GitHub Pages
+
+GitHub Pages **não roda** função serverless. Use Pix ou `mpPaymentLink`.  
+Para checkout com valor automático, publique na **Vercel** ou **Netlify**.
+
+## 5) Testar local
 
 ```bash
-# Python
 python -m http.server 8080
-
-# Node (se tiver)
-npx serve .
 ```
 
-Depois acesse `http://localhost:8080`.
+Abra http://localhost:8080
 
-## Pagamentos
+## Visual
 
-| Forma | Situação |
-|--------|----------|
-| **Pix** | Funciona no site (QR + copia e cola com valor do pedido). Configure `pixKey`. |
-| **Dinheiro / Cartão na entrega** | Cliente informa no pedido e confirma no WhatsApp. |
-| **Mercado Pago completo** | Precisa de backend (Access Token no servidor). O frontend já tem espaço reservado. |
+Identidade inspirada no logo oficial:
 
-## Próximos passos (opcional)
-
-- Trocar a chave Pix e o WhatsApp no `config.js`
-- Subir no GitHub Pages
-- (Depois) Backend Node/Vercel para Checkout Pro do Mercado Pago
+- Fundo creme `#fef9e7`
+- Roxo açaí `#4a1c6b` / `#5c2a7e`
+- Verde folha `#2d5a3a`
+- Tipografia script (Great Vibes) no nome + Georgia nos títulos
+- Decoração de folhas nos cantos do hero

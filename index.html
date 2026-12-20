@@ -3,14 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fffbed">
+  <meta name="theme-color" content="#fef9e7">
   <meta name="description" content="Forest Berry — açaí, sobremesas e lanches. Monte seu pedido e envie pelo WhatsApp.">
   <title>Forest Berry | Açaí, sobremesas e lanches</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 <nav class="site-nav">
-  <a class="mini-brand" href="#"><span class="berry-icon" aria-hidden="true"></span>Forest Berry</a>
+  <a class="mini-brand" href="#">
+    <span class="berry-icon" aria-hidden="true"></span>
+    <span class="brand-text">Forest <em>Berry</em></span>
+  </a>
   <div class="nav-links">
     <a href="#cardapio">Cardápio</a>
     <a href="#pedido" class="nav-cart">Carrinho <span class="badge" id="cart-badge" hidden>0</span></a>
@@ -19,10 +25,12 @@
 </nav>
 
 <header class="hero-forest band">
+  <div class="leaf-deco leaf-tl" aria-hidden="true"></div>
+  <div class="leaf-deco leaf-br" aria-hidden="true"></div>
   <div class="hero-grid">
     <div class="hero-copy">
       <p class="eyebrow">Açaí &amp; lanches</p>
-      <h1><span>Forest Berry</span>Sabor de verdade, no tamanho certo</h1>
+      <h1><span class="script-brand">Forest Berry</span><span class="hero-sub">Sabor de verdade, no tamanho certo</span></h1>
       <p class="lede">Monte seu açaí do jeito que você gosta, escolha lanches e envie o pedido pronto pelo WhatsApp. Delivery todos os dias.</p>
       <div class="actions">
         <a class="btn primary" href="#cardapio">Ver cardápio</a>
@@ -35,8 +43,7 @@
       </div>
     </div>
     <div class="brand-poster-wrap">
-      <img class="brand-poster" src="assets/logo-forest-berry.png" alt="Logo da Açaí Forest Berry" onerror="this.style.display='none'">
-      <span class="brand-badge">Açaí + lanches</span>
+      <img class="brand-poster" src="assets/logo-forest-berry.png" alt="Logo da Açaí Forest Berry" width="480" height="480">
     </div>
   </div>
 </header>
@@ -151,6 +158,25 @@
         </select>
       </label>
 
+      <div id="endereco-box" class="endereco-box" hidden>
+        <label class="field" for="endereco-rua">Endereço de entrega *
+          <input type="text" id="endereco-rua" placeholder="Rua, número e bairro" autocomplete="street-address">
+        </label>
+        <p class="endereco-hint muted" id="endereco-hint">Digite o endereço completo. Sem necessidade de Google Maps — 100% gratuito.</p>
+        <p class="endereco-validado" id="endereco-validado" hidden></p>
+        <div class="endereco-grid">
+          <label class="field" for="endereco-complemento">Complemento
+            <input type="text" id="endereco-complemento" placeholder="Apto, bloco, ponto de referência" autocomplete="address-line2">
+          </label>
+          <label class="field" for="endereco-cidade">Cidade *
+            <input type="text" id="endereco-cidade" placeholder="Cidade" value="Santos" autocomplete="address-level2">
+          </label>
+        </div>
+        <label class="field" for="endereco-telefone">Telefone / WhatsApp para contato
+          <input type="tel" id="endereco-telefone" placeholder="(13) 99999-9999" autocomplete="tel">
+        </label>
+      </div>
+
       <div class="field" style="margin-top:1.2rem">
         Forma de pagamento
         <div class="payment-options" role="radiogroup" aria-label="Forma de pagamento">
@@ -195,7 +221,12 @@
 
       <div class="mp-box" id="mp-box">
         <h4>Pagar com Mercado Pago</h4>
-        <p class="muted">Checkout completo (cartão + Pix automático) exige backend e conta Mercado Pago. Por enquanto, use Pix ou envie o pedido pelo WhatsApp.</p>
+        <p class="muted" id="mp-help">Pague com cartão ou Pix no checkout seguro do Mercado Pago. O valor do pedido é enviado automaticamente.</p>
+        <div class="row" style="margin-top:.5rem;flex-wrap:wrap;gap:.5rem">
+          <button type="button" class="primary" id="btn-mp-pagar">Pagar agora no Mercado Pago</button>
+          <a class="btn mp-link" id="mp-link" href="#" target="_blank" rel="noopener" hidden>Link alternativo</a>
+        </div>
+        <p class="status" id="mp-status" role="status" style="margin-top:.5rem"></p>
         <div id="walletBrick_container"></div>
       </div>
 
@@ -255,6 +286,8 @@
 <script src="js/menu-data.js"></script>
 <script src="js/pix.js"></script>
 <script src="js/cart.js"></script>
+<script src="js/maps.js"></script>
+<script src="js/mercadopago.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
