@@ -7,9 +7,9 @@ window.FOREST_CONFIG = {
   whatsapp: "5513988647645",
 
   // Pix — chave real da conta que recebe
-  pixKey: "11999999999",
+  pixKey: "13988647645",
   // Nome que aparece no app do banco (máx. 25, sem acento se possível)
-  merchantName: "Forest Berry",
+  merchantName: "Camilly",
   // Cidade do recebedor (máx. 15, sem acento)
   merchantCity: "SAO PAULO",
 
