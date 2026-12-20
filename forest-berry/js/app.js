@@ -90,54 +90,6 @@
   window.addEventListener("resize", ajustarAbas);
   window.addEventListener("load", ajustarAbas);
 
-  function mostrarView(view, scroll) {
-    if (view !== "pagamento") view = "cardapio";
-    document.querySelectorAll("[data-view]").forEach(function (v) {
-      const on = v.dataset.view === view;
-      v.hidden = !on;
-      v.classList.toggle("active", on);
-    });
-    document.querySelectorAll("[data-view-tab]").forEach(function (b) {
-      b.setAttribute("aria-selected", String(b.dataset.viewTab === view));
-    });
-    document.body.dataset.currentView = view;
-    if (scroll !== false) window.scrollTo({ top: 0, behavior: "auto" });
-  }
-
-  function viewDoHash() {
-    return location.hash === "#pagamento" || location.hash === "#pedido"
-      ? "pagamento"
-      : "cardapio";
-  }
-
-  function irPara(view) {
-    mostrarView(view);
-    if (location.hash !== "#" + view) history.pushState(null, "", "#" + view);
-  }
-
-  window.addEventListener("popstate", function () {
-    mostrarView(viewDoHash(), false);
-  ajustarAbas();
-  });
-  window.addEventListener("hashchange", function () {
-    var h = location.hash;
-    if (h === "#cardapio" || h === "#pagamento" || h === "#pedido") {
-      mostrarView(viewDoHash());
-    }
-  });
-
-  document.querySelectorAll("[data-view-tab]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      irPara(b.dataset.viewTab);
-    });
-  });
-  document.querySelectorAll("[data-go]").forEach(function (a) {
-    a.addEventListener("click", function (e) {
-      e.preventDefault();
-      irPara(a.dataset.go);
-    });
-  });
-
   function ativarCategoria(cat) {
     document.querySelectorAll("[data-tab]").forEach(function (b) {
       b.setAttribute("aria-selected", String(b.dataset.tab === cat));
@@ -410,14 +362,22 @@
   }
 
   function atualizarPedido() {
-    if (!el.itensPedido) return;
+    if (!el.itensPedido) {
+      updateCartBadge();
+      return;
+    }
     el.itensPedido.replaceChildren();
 
     if (cart.isEmpty()) {
       const vazio = document.createElement("p");
       vazio.className = "empty";
       vazio.textContent =
-        "Seu carrinho está vazio. Escolha açaí, lanches ou extras.";
+        "Seu carrinho está vazio. Escolha açaí, lanches ou extras no cardápio. ";
+      const volta = document.createElement("a");
+      volta.href = "index.html#cardapio";
+      volta.textContent = "Ir para o cardápio";
+      volta.style.fontWeight = "800";
+      vazio.append(volta);
       el.itensPedido.append(vazio);
     } else {
       cart.list().forEach(function (item, indice) {
@@ -823,7 +783,6 @@
   mostrarMetodoPagamento();
   toggleEndereco();
   ativarCategoria("acai");
-  mostrarView(viewDoHash(), false);
   ajustarAbas();
 
   if (window.ForestMaps) {

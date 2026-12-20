@@ -22,12 +22,12 @@
   </div>
 </nav>
 
-<div class="main-tabs" role="tablist" aria-label="Seções do site">
-  <button type="button" role="tab" data-view-tab="cardapio" aria-selected="true">🍇 Cardápio</button>
-  <button type="button" role="tab" data-view-tab="pagamento" aria-selected="false">💳 Pagamento <span class="badge" id="cart-badge" hidden>0</span></button>
+<div class="main-tabs" aria-label="Seções do site">
+  <a href="index.html" aria-current="page">🍇 Cardápio</a>
+  <a href="pagamento.html">💳 Pagamento <span class="badge" id="cart-badge" hidden>0</span></a>
 </div>
 
-<main class="view active" id="view-cardapio" data-view="cardapio">
+<main id="view-cardapio">
 
 <header class="hero-forest band">
   <div class="leaf-deco leaf-tl" aria-hidden="true"></div>
@@ -38,7 +38,7 @@
       <h1><span class="script-brand">Forest Berry</span><span class="hero-sub">Sabor de verdade, no tamanho certo</span></h1>
       <p class="lede">Monte seu açaí do jeito que você gosta, escolha lanches e envie o pedido pronto pelo WhatsApp. Delivery todos os dias.</p>
       <div class="actions">
-        <a class="btn primary" href="#cardapio" data-go="cardapio">Ver cardápio</a>
+        <a class="btn primary" href="#cardapio">Ver cardápio</a>
         <a class="btn green-btn" data-wa href="https://wa.me/5513988647645" target="_blank" rel="noopener">WhatsApp</a>
       </div>
       <div class="trust-row">
@@ -136,152 +136,17 @@
   </div>
   <ol class="steps">
     <li><h3>Escolha</h3><p>Monte seu açaí ou adicione lanches, bebidas e extras.</p></li>
-    <li><h3>Pague</h3><p>Na aba Pagamento, informe seus dados e pague por Pix ou Mercado Pago.</p></li>
+    <li><h3>Pague</h3><p>Na página de Pagamento, informe seus dados e pague por Pix ou Mercado Pago.</p></li>
     <li><h3>Envie</h3><p>Abra o pedido pronto no WhatsApp com valor e status de pagamento.</p></li>
   </ol>
 </section>
 
 <div class="go-pay band">
-  <button type="button" class="btn primary" data-go="pagamento">Ir para o pagamento →</button>
+  <a class="btn primary" id="ir-pagamento" href="pagamento.html">Ir para o pagamento →</a>
 </div>
 </main>
 
-<main class="view" id="view-pagamento" data-view="pagamento" hidden>
-<div class="back-bar">
-  <button type="button" class="btn back-btn" data-go="cardapio">← Voltar ao cardápio</button>
-</div>
-<section class="band" id="pedido">
-  <div class="order-layout">
-    <div class="section-heading">
-      <p class="eyebrow">Quase lá</p>
-      <h2>Finalize seu pedido</h2>
-      <p>Confira os itens, escolha a forma de pagamento e envie pelo WhatsApp. A mensagem já inclui valor e se está pago ou não.</p>
-    </div>
-    <div class="card order-box">
-      <h3>🛒 Carrinho de compras</h3>
-      <div id="itens-pedido"><p class="empty">Seu pedido está vazio. Escolha um item no cardápio.</p></div>
 
-      <label class="field" for="nome-cliente">Seu nome
-        <input type="text" id="nome-cliente" placeholder="Como devemos te chamar?" autocomplete="name">
-      </label>
-
-      <label class="field" for="tipo-entrega">Retirada ou entrega
-        <select id="tipo-entrega">
-          <option value="Retirada">Retirada no local</option>
-          <option value="Entrega">Entrega — taxa fixa R$ 8,00</option>
-        </select>
-      </label>
-
-      <div id="endereco-box" class="endereco-box" hidden>
-        <label class="field" for="endereco-rua">Endereço de entrega *
-          <input type="text" id="endereco-rua" placeholder="Rua, número e bairro" autocomplete="street-address">
-        </label>
-        <p class="endereco-hint muted" id="endereco-hint">Digite o endereço completo. Sem necessidade de Google Maps — 100% gratuito.</p>
-        <p class="endereco-validado" id="endereco-validado" hidden></p>
-        <div class="endereco-grid">
-          <label class="field" for="endereco-complemento">Complemento
-            <input type="text" id="endereco-complemento" placeholder="Apto, bloco, ponto de referência" autocomplete="address-line2">
-          </label>
-          <label class="field" for="endereco-cidade">Cidade *
-            <input type="text" id="endereco-cidade" placeholder="Cidade" value="Santos" autocomplete="address-level2">
-          </label>
-        </div>
-        <label class="field" for="endereco-telefone">Telefone / WhatsApp para contato
-          <input type="tel" id="endereco-telefone" placeholder="(13) 99999-9999" autocomplete="tel">
-        </label>
-      </div>
-
-      <div class="field" style="margin-top:1.2rem">
-        Forma de pagamento
-        <div class="payment-options" role="radiogroup" aria-label="Forma de pagamento">
-          <label>
-            <input type="radio" name="pagamento" value="Pix" checked>
-            <span class="pay-icon">📱</span>
-            Pix
-          </label>
-          <label>
-            <input type="radio" name="pagamento" value="Mercado Pago">
-            <span class="pay-icon">💙</span>
-            Mercado Pago
-          </label>
-          <label>
-            <input type="radio" name="pagamento" value="Dinheiro">
-            <span class="pay-icon">💵</span>
-            Dinheiro
-          </label>
-          <label>
-            <input type="radio" name="pagamento" value="Cartão na entrega">
-            <span class="pay-icon">💳</span>
-            Cartão
-          </label>
-        </div>
-      </div>
-
-      <div class="pix-box visible" id="pix-box">
-        <h4>Pague com Pix</h4>
-        <p class="muted" style="margin:0 0 .6rem">Escaneie o QR ou copie o código. O valor já inclui a taxa de entrega (se for entrega).</p>
-        <div class="pix-qr-wrap">
-          <img id="pix-qr" alt="QR Code Pix" width="160" height="160">
-          <div class="pix-actions">
-            <p class="pix-key-line">Chave Pix: <strong id="pix-chave-exibida">—</strong></p>
-            <p class="muted" style="margin:0">Copia e cola:</p>
-            <textarea class="pix-code" id="pix-copia-cola" rows="3" readonly></textarea>
-            <div class="row" style="margin-top:.5rem">
-              <button type="button" class="primary" id="copiar-pix">Copiar código Pix</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="mp-box" id="mp-box">
-        <h4>Pagar com Mercado Pago</h4>
-        <p class="muted" id="mp-help">Pague com cartão ou Pix no checkout seguro do Mercado Pago. O valor do pedido é enviado automaticamente.</p>
-        <div class="row" style="margin-top:.5rem;flex-wrap:wrap;gap:.5rem">
-          <button type="button" class="primary" id="btn-mp-pagar">Pagar agora no Mercado Pago</button>
-          <a class="btn mp-link" id="mp-link" href="#" target="_blank" rel="noopener" hidden>Abrir link do Mercado Pago</a>
-        </div>
-        <p class="status" id="mp-status" role="status" style="margin-top:.5rem"></p>
-        <div id="walletBrick_container"></div>
-      </div>
-
-      <div class="field pago-box" id="pago-box" style="margin-top:1rem">
-        <label class="check-pago">
-          <input type="checkbox" id="pago-pix">
-          <span>✅ Já realizei o pagamento (Pix / Mercado Pago)</span>
-        </label>
-        <p class="muted" style="margin:.35rem 0 0;font-size:.9rem">Marque se já pagou. A mensagem do WhatsApp vai informar se o pedido está <strong>pago</strong> ou <strong>a pagar</strong>.</p>
-      </div>
-
-      <label class="field" for="observacoes">Observações
-        <textarea id="observacoes" rows="3" placeholder="Ex.: ponto de referência, troco para, retirar algo do lanche..."></textarea>
-      </label>
-
-      <div class="totais-box">
-        <div class="totais-linha">
-          <span>Subtotal</span>
-          <span id="subtotal">R$ 0,00</span>
-        </div>
-        <div class="totais-linha" id="linha-taxa" hidden>
-          <span>Taxa de entrega</span>
-          <span id="taxa-entrega">R$ 8,00</span>
-        </div>
-        <p class="total">Total: <span id="total">R$ 0,00</span></p>
-      </div>
-
-      <div class="row">
-        <button type="button" id="limpar">Limpar</button>
-        <button type="button" id="copiar">Copiar pedido</button>
-        <button type="button" class="primary" id="enviar-whatsapp">Enviar pelo WhatsApp</button>
-      </div>
-      <p class="status" id="status" role="status">Atendimento pelo WhatsApp.</p>
-    </div>
-  </div>
-</section>
-
-<div class="go-pay band">
-  <button type="button" class="btn" data-go="cardapio">← Voltar ao cardápio</button>
-</div>
-</main>
 
 <section class="band closing" id="contato">
   <p class="eyebrow">Forest Berry</p>
@@ -294,9 +159,9 @@
 </section>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<a class="cart-float" id="cart-float" href="#pagamento" data-go="pagamento">
+<a class="cart-float" id="cart-float" href="pagamento.html">
   <span class="cart-float-count" id="cart-float-count">0</span>
-  <span>Ver carrinho</span>
+  <span class="cart-float-label">🛒 Ver carrinho</span>
   <span class="cart-float-total">R$ 0,00</span>
 </a>
 <a class="btn whatsapp-float" data-wa href="https://wa.me/5513988647645" target="_blank" rel="noopener" aria-label="Abrir WhatsApp da Forest Berry">WhatsApp</a>

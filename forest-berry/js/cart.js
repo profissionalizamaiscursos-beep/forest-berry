@@ -1,6 +1,56 @@
 // Carrinho de compras — vários itens, quantidades, taxa de entrega e total
 window.ForestCart = (function () {
   const items = []; // { id, nome, preco, detalhe, qty, imagem, emoji }
+  const KEY = "forestberry_cart_v1";
+  const WN = "FBCART:";
+
+  // Persistência entre páginas (index.html <-> pagamento.html).
+  // 1) localStorage; 2) window.name como reserva (funciona mesmo abrindo
+  // os arquivos direto do computador, onde alguns navegadores isolam o storage).
+  function save() {
+    const json = JSON.stringify(items);
+    try {
+      localStorage.setItem(KEY, json);
+    } catch (e) {}
+    try {
+      if (!window.name || window.name.indexOf(WN) === 0) {
+        window.name = WN + json;
+      }
+    } catch (e) {}
+  }
+
+  function load() {
+    let raw = null;
+    try {
+      raw = localStorage.getItem(KEY);
+    } catch (e) {}
+    if (!raw) {
+      try {
+        if (window.name && window.name.indexOf(WN) === 0) {
+          raw = window.name.slice(WN.length);
+        }
+      } catch (e) {}
+    }
+    if (!raw) return;
+    try {
+      const data = JSON.parse(raw);
+      if (Array.isArray(data)) {
+        data.forEach(function (i) {
+          if (i && i.nome && Number(i.preco) >= 0 && Number(i.qty) > 0) {
+            items.push({
+              id: String(i.id || makeId(i.nome, i.detalhe)),
+              nome: String(i.nome),
+              preco: Number(i.preco),
+              detalhe: String(i.detalhe || ""),
+              qty: Number(i.qty),
+              imagem: String(i.imagem || ""),
+              emoji: String(i.emoji || ""),
+            });
+          }
+        });
+      }
+    } catch (e) {}
+  }
 
   function money(value) {
     return Number(value).toLocaleString("pt-BR", {
@@ -29,6 +79,7 @@ window.ForestCart = (function () {
         emoji: item.emoji || "",
       });
     }
+    save();
     return count();
   }
 
@@ -41,6 +92,7 @@ window.ForestCart = (function () {
     } else {
       items[i].qty = q;
     }
+    save();
   }
 
   function changeQty(index, delta) {
@@ -51,10 +103,12 @@ window.ForestCart = (function () {
 
   function remove(index) {
     items.splice(Number(index), 1);
+    save();
   }
 
   function clear() {
     items.length = 0;
+    save();
   }
 
   function list() {
@@ -186,6 +240,8 @@ window.ForestCart = (function () {
     const phone = (window.FOREST_CONFIG && window.FOREST_CONFIG.whatsapp) || "";
     return "https://wa.me/" + phone + "?text=" + encodeURIComponent(text);
   }
+
+  load();
 
   return {
     add: add,

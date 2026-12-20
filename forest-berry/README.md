@@ -8,7 +8,8 @@ Site de pedidos para açaí e lanches: montagem de açaí, carrinho, **Pix**, **
 
 ```
 forest-berry/
-├── index.html
+├── index.html          ← Cardápio
+├── pagamento.html      ← Carrinho, endereço e pagamento
 ├── css/styles.css
 ├── js/
 │   ├── config.js       ← edite WhatsApp, Pix, Mercado Pago (Google opcional)
@@ -26,6 +27,10 @@ forest-berry/
     └── logo-forest-berry.png  ← logo oficial
 ```
 
+## Páginas
+
+O site tem **duas páginas reais**: `index.html` (cardápio) e `pagamento.html` (carrinho, endereço, Pix/Mercado Pago, WhatsApp). A navegação é feita por links comuns e o carrinho é salvo automaticamente ao trocar de página. Mantenha os dois arquivos na mesma pasta.
+
 ## 1) Configurar `js/config.js`
 
 ```js
@@ -41,7 +46,7 @@ googleMapsApiKey: "",
 // Mercado Pago
 mpPublicKey: "APP_USR-...",
 mpApiUrl: "/api/create-preference",
-mpPaymentLink: "",
+mpPaymentLink: "https://link.mercadopago.com.br/forestberry",
 ```
 
 ## 2) Endereço (manual / grátis)
