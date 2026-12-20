@@ -1463,3 +1463,5 @@ textarea:focus,
   .main-tabs { top: 54px; }
 }
 #mp-link { display: none !important; }
+.back-bar { padding: 1rem max(20px, calc((100vw - 1160px) / 2)) 0; }
+.back-btn { cursor: pointer; }
