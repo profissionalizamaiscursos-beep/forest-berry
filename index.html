@@ -31,7 +31,7 @@
       <div class="trust-row">
         <span>Atendimento por mensagem</span>
         <span>Segunda a domingo</span>
-        <span>Pedido pelo WhatsApp</span>
+        <span>Taxa de entrega R$ 8,00</span>
       </div>
     </div>
     <div class="brand-poster-wrap">
@@ -124,8 +124,8 @@
   </div>
   <ol class="steps">
     <li><h3>Escolha</h3><p>Monte seu açaí ou adicione lanches, bebidas e extras.</p></li>
-    <li><h3>Finalize</h3><p>Informe nome, forma de pagamento e observações.</p></li>
-    <li><h3>Envie</h3><p>Abra o pedido pronto no WhatsApp e confirme com a loja.</p></li>
+    <li><h3>Finalize</h3><p>Informe nome, forma de pagamento e se já pagou (Pix).</p></li>
+    <li><h3>Envie</h3><p>Abra o pedido pronto no WhatsApp com valor e status de pagamento.</p></li>
   </ol>
 </section>
 
@@ -134,7 +134,7 @@
     <div class="section-heading">
       <p class="eyebrow">Quase lá</p>
       <h2>Finalize seu pedido</h2>
-      <p>Confira os itens, escolha a forma de pagamento e envie pelo WhatsApp.</p>
+      <p>Confira os itens, escolha a forma de pagamento e envie pelo WhatsApp. A mensagem já inclui valor e se está pago ou não.</p>
     </div>
     <div class="card order-box">
       <h3>🛒 Carrinho de compras</h3>
@@ -147,7 +147,7 @@
       <label class="field" for="tipo-entrega">Retirada ou entrega
         <select id="tipo-entrega">
           <option value="Retirada">Retirada no local</option>
-          <option value="Entrega">Entrega (combinar taxa pelo WhatsApp)</option>
+          <option value="Entrega">Entrega — taxa fixa R$ 8,00</option>
         </select>
       </label>
 
@@ -179,7 +179,7 @@
 
       <div class="pix-box visible" id="pix-box">
         <h4>Pague com Pix</h4>
-        <p class="muted" style="margin:0 0 .6rem">Escaneie o QR ou copie o código. O valor já vem com o total do pedido.</p>
+        <p class="muted" style="margin:0 0 .6rem">Escaneie o QR ou copie o código. O valor já inclui a taxa de entrega (se for entrega).</p>
         <div class="pix-qr-wrap">
           <img id="pix-qr" alt="QR Code Pix" width="160" height="160">
           <div class="pix-actions">
@@ -199,11 +199,29 @@
         <div id="walletBrick_container"></div>
       </div>
 
+      <div class="field pago-box" id="pago-box" style="margin-top:1rem">
+        <label class="check-pago">
+          <input type="checkbox" id="pago-pix">
+          <span>✅ Já realizei o pagamento (Pix / Mercado Pago)</span>
+        </label>
+        <p class="muted" style="margin:.35rem 0 0;font-size:.9rem">Marque se já pagou. A mensagem do WhatsApp vai informar se o pedido está <strong>pago</strong> ou <strong>a pagar</strong>.</p>
+      </div>
+
       <label class="field" for="observacoes">Observações
         <textarea id="observacoes" rows="3" placeholder="Ex.: ponto de referência, troco para, retirar algo do lanche..."></textarea>
       </label>
 
-      <p class="total">Total: <span id="total">R$ 0,00</span></p>
+      <div class="totais-box">
+        <div class="totais-linha">
+          <span>Subtotal</span>
+          <span id="subtotal">R$ 0,00</span>
+        </div>
+        <div class="totais-linha" id="linha-taxa" hidden>
+          <span>Taxa de entrega</span>
+          <span id="taxa-entrega">R$ 8,00</span>
+        </div>
+        <p class="total">Total: <span id="total">R$ 0,00</span></p>
+      </div>
 
       <div class="row">
         <button type="button" id="limpar">Limpar</button>
@@ -218,7 +236,7 @@
 <section class="band closing" id="contato">
   <p class="eyebrow">Forest Berry</p>
   <h2>Uma noite mais gostosa começa aqui.</h2>
-  <p>Açaí, sobremesas e lanches. Delivery de segunda a domingo e atendimento somente por mensagem.</p>
+  <p>Açaí, sobremesas e lanches. Delivery de segunda a domingo e atendimento somente por mensagem. Taxa de entrega padrão: R$ 8,00.</p>
   <div class="actions">
     <a class="btn green-btn" data-wa href="https://wa.me/5513988647645" target="_blank" rel="noopener">Falar no WhatsApp</a>
   </div>
