@@ -1,0 +1,16 @@
+Coloque aqui as fotos reais da loja:
+
+- logo-forest-berry.png   (logo no topo)
+- cardapio-acai.jpg       (foto do cardápio de açaí)
+- cardapio-lanches.jpg    (foto do cardápio de lanches)
+
+Fotos dos produtos (lanches e extras):
+No arquivo js/menu-data.js, troque o 5º campo de cada item
+pelo caminho da imagem, por exemplo:
+
+  ["X Burguer", 9, "descrição...", "🍔", "assets/x-burguer.jpg"],
+
+Por enquanto o site usa fotos de exemplo (Unsplash).
+Substitua pelas suas fotos reais para ficar profissional.
+
+Sem as imagens o site continua funcionando (mostra emoji).
