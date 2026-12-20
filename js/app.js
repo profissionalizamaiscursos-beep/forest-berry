@@ -26,33 +26,86 @@
     pixKey: document.getElementById("pix-chave-exibida"),
     pixCode: document.getElementById("pix-copia-cola"),
     pixQr: document.getElementById("pix-qr"),
+    cartBadge: document.getElementById("cart-badge"),
+    cartFloat: document.getElementById("cart-float"),
+    toast: document.getElementById("toast"),
   };
 
   function status(msg) {
     if (el.status) el.status.textContent = msg;
   }
 
-  // ——— Tabs ———
+  function showToast(msg) {
+    if (!el.toast) return;
+    el.toast.textContent = msg;
+    el.toast.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(function () {
+      el.toast.classList.remove("show");
+    }, 2200);
+  }
+
+  function updateCartBadge() {
+    const n = cart.count();
+    if (el.cartBadge) {
+      el.cartBadge.textContent = String(n);
+      var fc = document.getElementById("cart-float-count");
+      if (fc) fc.textContent = String(n);
+      el.cartBadge.hidden = n === 0;
+    }
+    if (el.cartFloat) {
+      el.cartFloat.classList.toggle("has-items", n > 0);
+      const totalEl = el.cartFloat.querySelector(".cart-float-total");
+      if (totalEl) totalEl.textContent = cart.money(cart.total());
+    }
+  }
+
   function ativarCategoria(cat) {
-    document.querySelectorAll("[data-tab]").forEach((b) => {
+    document.querySelectorAll("[data-tab]").forEach(function (b) {
       b.setAttribute("aria-selected", String(b.dataset.tab === cat));
     });
-    document.querySelectorAll("[data-panel]").forEach((p) => {
+    document.querySelectorAll("[data-panel]").forEach(function (p) {
       p.classList.toggle("active", p.dataset.panel === cat);
     });
   }
 
-  // ——— Cards de lanches/extras ———
-  function criarCard(nome, preco, descricao) {
+  function criarCard(nome, preco, descricao, emoji, img) {
     const artigo = document.createElement("article");
     artigo.className = "card product";
 
-    const detalhes = document.createElement("div");
+    const media = document.createElement("div");
+    media.className = "product-media";
+    if (img) {
+      const image = document.createElement("img");
+      image.src = img;
+      image.alt = nome;
+      image.loading = "lazy";
+      image.onerror = function () {
+        media.innerHTML = "";
+        const span = document.createElement("span");
+        span.className = "product-emoji";
+        span.textContent = emoji || "🍔";
+        media.appendChild(span);
+      };
+      media.appendChild(image);
+    } else {
+      const span = document.createElement("span");
+      span.className = "product-emoji";
+      span.textContent = emoji || "🍔";
+      media.appendChild(span);
+    }
+
+    const body = document.createElement("div");
+    body.className = "product-body";
+
     const titulo = document.createElement("h3");
     titulo.textContent = nome;
+
     const texto = document.createElement("p");
     texto.textContent = descricao;
-    detalhes.append(titulo, texto);
+
+    const foot = document.createElement("div");
+    foot.className = "product-foot";
 
     const valor = document.createElement("span");
     valor.className = "price";
@@ -63,49 +116,57 @@
     botao.type = "button";
     botao.dataset.item = nome;
     botao.dataset.price = String(preco);
+    botao.dataset.emoji = emoji || "";
     botao.textContent = "Adicionar";
 
-    artigo.append(detalhes, valor, botao);
+    foot.append(valor, botao);
+    body.append(titulo, texto, foot);
+    artigo.append(media, body);
     return artigo;
   }
 
   function carregarCardapio() {
     if (el.listaLanches) {
       el.listaLanches.replaceChildren(
-        ...menu.lanches.map(([n, p, d]) => criarCard(n, p, d))
+        ...menu.lanches.map(function (row) {
+          return criarCard(row[0], row[1], row[2], row[3], row[4]);
+        })
       );
     }
     if (el.listaExtras) {
       el.listaExtras.replaceChildren(
-        ...menu.extras.map(([n, p, d]) => criarCard(n, p, d))
+        ...menu.extras.map(function (row) {
+          return criarCard(row[0], row[1], row[2], row[3], row[4]);
+        })
       );
     }
   }
 
-  // ——— Montagem do açaí ———
   function getChecked(name) {
-    return Array.from(document.querySelectorAll('input[name="' + name + '"]:checked'));
+    return Array.from(
+      document.querySelectorAll('input[name="' + name + '"]:checked')
+    );
   }
 
   function aplicarLimites(grupo, max) {
     const checks = document.querySelectorAll('input[name="' + grupo + '"]');
     const selecionados = getChecked(grupo);
-    checks.forEach((c) => {
+    checks.forEach(function (c) {
       c.disabled = !c.checked && selecionados.length >= max;
     });
   }
 
   function calcularAcai() {
     let total = tamanhoAtual.price;
-    const acomp = getChecked("acomp").map((i) => i.value);
-    const frutas = getChecked("fruta").map((i) => i.value);
-    const cob = getChecked("cob").map((i) => i.value);
-    const premium = getChecked("premium").map((i) => i.value);
+    const acomp = getChecked("acomp").map(function (i) { return i.value; });
+    const frutas = getChecked("fruta").map(function (i) { return i.value; });
+    const cob = getChecked("cob").map(function (i) { return i.value; });
+    const premium = getChecked("premium").map(function (i) { return i.value; });
 
-    getChecked("fruta").forEach((inp) => {
+    getChecked("fruta").forEach(function (inp) {
       total += Number(inp.dataset.extra || 0);
     });
-    getChecked("premium").forEach((inp) => {
+    getChecked("premium").forEach(function (inp) {
       total += Number(inp.dataset.extra || 0);
     });
 
@@ -121,9 +182,10 @@
     if (el.acaiTotal) el.acaiTotal.textContent = cart.money(total);
 
     return {
-      nome: partes.join(" | "),
+      nome: "Açaí " + label,
       preco: total,
       detalhe: partes.slice(1).join(" · "),
+      emoji: "🍇",
     };
   }
 
@@ -145,10 +207,9 @@
   }
 
   function montarBuilderUI() {
-    // tamanhos
     if (el.sizeSelect) {
       el.sizeSelect.innerHTML = "";
-      menu.acaiSizes.forEach((s, i) => {
+      menu.acaiSizes.forEach(function (s, i) {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.dataset.size = s.size;
@@ -167,7 +228,7 @@
       const box = document.getElementById(containerId);
       if (!box) return;
       box.innerHTML = "";
-      items.forEach((item) => {
+      items.forEach(function (item) {
         const label = document.createElement("label");
         const input = document.createElement("input");
         input.type = "checkbox";
@@ -198,7 +259,6 @@
     fillChecks("checks-premium", menu.premium, "premium", true);
   }
 
-  // ——— Pedido / Pix ———
   function getPagamento() {
     const sel = document.querySelector('input[name="pagamento"]:checked');
     return sel ? sel.value : "Pix";
@@ -229,12 +289,20 @@
     if (cart.isEmpty()) {
       const vazio = document.createElement("p");
       vazio.className = "empty";
-      vazio.textContent = "Seu pedido está vazio. Escolha um item acima.";
+      vazio.textContent =
+        "Seu carrinho está vazio. Escolha açaí, lanches ou extras.";
       el.itensPedido.append(vazio);
     } else {
-      cart.list().forEach((item, indice) => {
+      cart.list().forEach(function (item, indice) {
         const linha = document.createElement("div");
         linha.className = "order-line";
+
+        const left = document.createElement("div");
+        left.className = "order-left";
+
+        const thumb = document.createElement("div");
+        thumb.className = "order-thumb";
+        thumb.textContent = item.emoji || "🛒";
 
         const info = document.createElement("div");
         info.className = "item-name";
@@ -248,22 +316,53 @@
           info.append(det);
         }
 
-        const direita = document.createElement("span");
-        direita.append(document.createTextNode(cart.money(item.preco) + " "));
+        left.append(thumb, info);
+
+        const direita = document.createElement("div");
+        direita.className = "order-right";
+
+        const qtyBox = document.createElement("div");
+        qtyBox.className = "qty-box";
+
+        const btnMinus = document.createElement("button");
+        btnMinus.type = "button";
+        btnMinus.dataset.qty = String(indice);
+        btnMinus.dataset.delta = "-1";
+        btnMinus.setAttribute("aria-label", "Diminuir");
+        btnMinus.textContent = "−";
+
+        const qty = document.createElement("span");
+        qty.textContent = String(item.qty);
+
+        const btnPlus = document.createElement("button");
+        btnPlus.type = "button";
+        btnPlus.dataset.qty = String(indice);
+        btnPlus.dataset.delta = "1";
+        btnPlus.setAttribute("aria-label", "Aumentar");
+        btnPlus.textContent = "+";
+
+        qtyBox.append(btnMinus, qty, btnPlus);
+
+        const preco = document.createElement("span");
+        preco.className = "order-price";
+        preco.textContent = cart.money(item.preco * item.qty);
+
         const remover = document.createElement("button");
         remover.type = "button";
+        remover.className = "order-remove";
         remover.dataset.remove = String(indice);
         remover.setAttribute("aria-label", "Remover " + item.nome);
         remover.textContent = "×";
-        direita.append(remover);
 
-        linha.append(info, direita);
+        direita.append(qtyBox, preco, remover);
+        linha.append(left, direita);
         el.itensPedido.append(linha);
       });
     }
 
     if (el.total) el.total.textContent = cart.money(cart.total());
     atualizarPixUI();
+    updateCartBadge();
   }
 
   function coletarExtras() {
@@ -275,30 +374,47 @@
     };
   }
 
-  // ——— Eventos ———
-  document.addEventListener("click", (e) => {
+  function adicionarAoCarrinho(item) {
+    cart.add(item);
+    atualizarPedido();
+    showToast(item.nome + " adicionado ao carrinho");
+    status(item.nome + " adicionado ao carrinho.");
+  }
+
+  document.addEventListener("click", function (e) {
     const add = e.target.closest("[data-item]");
     const rem = e.target.closest("[data-remove]");
+    const qtyBtn = e.target.closest("[data-qty]");
+
     if (add) {
-      cart.add({
+      e.preventDefault();
+      adicionarAoCarrinho({
         nome: add.dataset.item,
         preco: Number(add.dataset.price),
+        emoji: add.dataset.emoji || "🍔",
+        detalhe: "",
       });
-      atualizarPedido();
-      status(add.dataset.item + " adicionado ao pedido.");
     }
+
     if (rem) {
       cart.remove(rem.dataset.remove);
       atualizarPedido();
-      status("Item removido do pedido.");
+      status("Item removido do carrinho.");
+    }
+
+    if (qtyBtn) {
+      cart.changeQty(qtyBtn.dataset.qty, Number(qtyBtn.dataset.delta));
+      atualizarPedido();
     }
   });
 
   if (el.sizeSelect) {
-    el.sizeSelect.addEventListener("click", (e) => {
+    el.sizeSelect.addEventListener("click", function (e) {
       const btn = e.target.closest("button[data-size]");
       if (!btn) return;
-      el.sizeSelect.querySelectorAll("button").forEach((b) => b.classList.remove("active"));
+      el.sizeSelect.querySelectorAll("button").forEach(function (b) {
+        b.classList.remove("active");
+      });
       btn.classList.add("active");
       tamanhoAtual = {
         size: btn.dataset.size,
@@ -307,7 +423,7 @@
         frutas: Number(btn.dataset.frutas),
         cob: Number(btn.dataset.cob),
       };
-      ["acomp", "fruta", "cob"].forEach((name) => {
+      ["acomp", "fruta", "cob"].forEach(function (name) {
         const max =
           name === "acomp"
             ? tamanhoAtual.acomp
@@ -316,7 +432,7 @@
               : tamanhoAtual.cob;
         const checked = getChecked(name);
         if (checked.length > max) {
-          checked.slice(max).forEach((c) => {
+          checked.slice(max).forEach(function (c) {
             c.checked = false;
           });
         }
@@ -326,31 +442,28 @@
     });
   }
 
-  document.querySelectorAll("#montagem-acai").forEach((root) => {
-    root.addEventListener("change", (e) => {
+  document.querySelectorAll("#montagem-acai").forEach(function (root) {
+    root.addEventListener("change", function (e) {
       if (e.target.matches('input[type="checkbox"]')) onBuilderChange();
     });
   });
 
   const addAcai = document.getElementById("add-acai");
   if (addAcai) {
-    addAcai.addEventListener("click", () => {
-      const item = calcularAcai();
-      cart.add(item);
-      atualizarPedido();
-      status("Açaí adicionado ao pedido.");
-      const pedidoSec = document.getElementById("pedido");
-      if (pedidoSec) pedidoSec.scrollIntoView({ behavior: "smooth", block: "start" });
+    addAcai.addEventListener("click", function () {
+      adicionarAoCarrinho(calcularAcai());
     });
   }
 
   const resetAcai = document.getElementById("reset-acai");
   if (resetAcai) {
-    resetAcai.addEventListener("click", () => {
-      document.querySelectorAll('#montagem-acai input[type="checkbox"]').forEach((c) => {
-        c.checked = false;
-        c.disabled = false;
-      });
+    resetAcai.addEventListener("click", function () {
+      document
+        .querySelectorAll('#montagem-acai input[type="checkbox"]')
+        .forEach(function (c) {
+          c.checked = false;
+          c.disabled = false;
+        });
       calcularAcai();
       status("Montagem do açaí limpa.");
     });
@@ -358,16 +471,16 @@
 
   const limpar = document.getElementById("limpar");
   if (limpar) {
-    limpar.addEventListener("click", () => {
+    limpar.addEventListener("click", function () {
       cart.clear();
       atualizarPedido();
-      status("Pedido limpo.");
+      status("Carrinho limpo.");
     });
   }
 
   const copiar = document.getElementById("copiar");
   if (copiar) {
-    copiar.addEventListener("click", async () => {
+    copiar.addEventListener("click", async function () {
       if (cart.isEmpty()) {
         status("Adicione pelo menos um item antes de copiar.");
         return;
@@ -377,7 +490,7 @@
           cart.buildWhatsAppMessage(coletarExtras())
         );
         status("Pedido copiado para a área de transferência.");
-      } catch {
+      } catch (err) {
         status("Não foi possível copiar. Tente enviar pelo WhatsApp.");
       }
     });
@@ -385,7 +498,7 @@
 
   const enviar = document.getElementById("enviar-whatsapp");
   if (enviar) {
-    enviar.addEventListener("click", () => {
+    enviar.addEventListener("click", function () {
       if (cart.isEmpty()) {
         status("Adicione pelo menos um item antes de enviar.");
         return;
@@ -396,37 +509,37 @@
     });
   }
 
-  const copiarPix = document.getElementById("copiar-pix");
-  if (copiarPix) {
-    copiarPix.addEventListener("click", async () => {
+  const copiarPixBtn = document.getElementById("copiar-pix");
+  if (copiarPixBtn) {
+    copiarPixBtn.addEventListener("click", async function () {
       if (!el.pixCode || !el.pixCode.value) {
-        status("Adicione itens ao pedido para gerar o Pix.");
+        status("Adicione itens ao carrinho para gerar o Pix.");
         return;
       }
       try {
         await navigator.clipboard.writeText(el.pixCode.value);
         status("Código Pix copiado. Cole no app do banco.");
-      } catch {
+      } catch (err) {
         el.pixCode.select();
         status("Selecione e copie o código manualmente (Ctrl+C).");
       }
     });
   }
 
-  document.querySelectorAll('input[name="pagamento"]').forEach((r) => {
+  document.querySelectorAll('input[name="pagamento"]').forEach(function (r) {
     r.addEventListener("change", mostrarMetodoPagamento);
   });
 
-  document.querySelectorAll("[data-tab]").forEach((b) => {
-    b.addEventListener("click", () => ativarCategoria(b.dataset.tab));
+  document.querySelectorAll("[data-tab]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      ativarCategoria(b.dataset.tab);
+    });
   });
 
-  // Links WhatsApp dinâmicos
-  document.querySelectorAll("[data-wa]").forEach((a) => {
+  document.querySelectorAll("[data-wa]").forEach(function (a) {
     a.href = "https://wa.me/" + (cfg.whatsapp || "");
   });
 
-  // Init
   montarBuilderUI();
   carregarCardapio();
   atualizarLimites();

@@ -989,3 +989,208 @@ textarea:focus,
     transition-duration: 0.01ms !important;
   }
 }
+
+/* —— Produtos com imagem —— */
+.product {
+  display: flex;
+  flex-direction: column;
+  grid-template-columns: unset;
+  padding: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.product:before { display: none; }
+.product-media {
+  height: 120px;
+  background: linear-gradient(145deg, #f3e8f8, #e8f5e9 60%, #fff3e0);
+  display: grid;
+  place-items: center;
+}
+.product-media img {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+}
+.product-emoji {
+  font-size: 3rem;
+  line-height: 1;
+}
+.product-body {
+  padding: 1rem 1.15rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex: 1;
+}
+.product-body h3 { margin: 0; }
+.product-body p {
+  flex: 1;
+  font-size: 0.88rem;
+}
+.product-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+.product-foot .add {
+  grid-column: unset;
+  margin-top: 0;
+}
+
+/* —— Carrinho —— */
+.order-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: center;
+}
+.order-left {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+.order-thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #f3e8f8;
+  display: grid;
+  place-items: center;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+.order-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+.order-price {
+  font-weight: 800;
+  color: #28623b;
+  min-width: 4.5rem;
+  text-align: right;
+}
+.order-remove {
+  padding: 0.15rem 0.55rem !important;
+  border-radius: 50% !important;
+  color: #9b344d !important;
+  background: #fff1f2 !important;
+  border: 0 !important;
+  font-size: 1.15rem !important;
+}
+.qty-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: #f7f2f7;
+  border-radius: 999px;
+  padding: 0.15rem;
+}
+.qty-box button {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 0;
+  background: #fff;
+  font-weight: 800;
+  color: #54236f;
+  box-shadow: 0 1px 3px rgba(0,0,0,.08);
+}
+.qty-box span {
+  min-width: 1.4rem;
+  text-align: center;
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+
+/* —— Carrinho flutuante —— */
+.cart-float {
+  position: fixed;
+  left: 50%;
+  bottom: 1.1rem;
+  transform: translateX(-50%) translateY(120%);
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1.2rem;
+  border-radius: 999px;
+  background: #54236f;
+  color: white;
+  text-decoration: none;
+  font-weight: 800;
+  box-shadow: 0 14px 36px rgba(84, 35, 111, 0.35);
+  transition: transform 0.25s ease;
+  max-width: calc(100vw - 2rem);
+}
+.cart-float.has-items {
+  transform: translateX(-50%) translateY(0);
+}
+.cart-float-count {
+  background: #fff;
+  color: #54236f;
+  border-radius: 999px;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  display: grid;
+  place-items: center;
+  font-size: 0.85rem;
+}
+.cart-float-total {
+  opacity: 0.95;
+}
+
+/* —— Toast —— */
+.toast {
+  position: fixed;
+  top: 5rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(-1rem);
+  z-index: 50;
+  background: #2b1039;
+  color: white;
+  padding: 0.75rem 1.25rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s, transform 0.25s;
+  max-width: calc(100vw - 2rem);
+  text-align: center;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.nav-cart {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.nav-cart .badge {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  background: #28623b;
+  color: white;
+  font-size: 0.7rem;
+  font-weight: 900;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  padding: 0 0.25rem;
+}
+.whatsapp-float { bottom: 4.5rem; }
+@media (max-width: 760px) {
+  .whatsapp-float { bottom: 4.8rem; }
+}

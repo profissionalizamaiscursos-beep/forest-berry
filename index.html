@@ -13,7 +13,7 @@
   <a class="mini-brand" href="#"><span class="berry-icon" aria-hidden="true"></span>Forest Berry</a>
   <div class="nav-links">
     <a href="#cardapio">Cardápio</a>
-    <a href="#como-pedir">Como pedir</a>
+    <a href="#pedido" class="nav-cart">Carrinho <span class="badge" id="cart-badge" hidden>0</span></a>
     <a class="btn primary whats-nav" data-wa href="https://wa.me/5513988647645" target="_blank" rel="noopener">Pedir agora</a>
   </div>
 </nav>
@@ -137,7 +137,7 @@
       <p>Confira os itens, escolha a forma de pagamento e envie pelo WhatsApp.</p>
     </div>
     <div class="card order-box">
-      <h3>Resumo do pedido</h3>
+      <h3>🛒 Carrinho de compras</h3>
       <div id="itens-pedido"><p class="empty">Seu pedido está vazio. Escolha um item acima.</p></div>
 
       <label class="field" for="nome-cliente">Seu nome
@@ -225,6 +225,12 @@
   <p>Formas de pagamento: Pix (QR e copia e cola), Mercado Pago, dinheiro e cartão na entrega.</p>
 </section>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<a class="cart-float" id="cart-float" href="#pedido">
+  <span class="cart-float-count" id="cart-float-count">0</span>
+  <span>Ver carrinho</span>
+  <span class="cart-float-total">R$ 0,00</span>
+</a>
 <a class="btn whatsapp-float" data-wa href="https://wa.me/5513988647645" target="_blank" rel="noopener" aria-label="Abrir WhatsApp da Forest Berry">WhatsApp</a>
 
 <script src="js/config.js"></script>

@@ -1,6 +1,6 @@
-// Estado do pedido e helpers de carrinho
+// Carrinho de compras — vários itens, quantidades e total
 window.ForestCart = (function () {
-  const items = [];
+  const items = []; // { id, nome, preco, detalhe, qty, imagem }
 
   function money(value) {
     return Number(value).toLocaleString("pt-BR", {
@@ -9,13 +9,43 @@ window.ForestCart = (function () {
     });
   }
 
+  function makeId(nome, detalhe) {
+    return String(nome) + "||" + String(detalhe || "");
+  }
+
   function add(item) {
-    items.push({
-      nome: item.nome,
-      preco: Number(item.preco),
-      detalhe: item.detalhe || "",
-    });
-    return items.length;
+    const id = makeId(item.nome, item.detalhe);
+    const existing = items.find((i) => i.id === id);
+    if (existing) {
+      existing.qty += item.qty || 1;
+    } else {
+      items.push({
+        id: id,
+        nome: item.nome,
+        preco: Number(item.preco),
+        detalhe: item.detalhe || "",
+        qty: item.qty || 1,
+        imagem: item.imagem || "",
+      });
+    }
+    return count();
+  }
+
+  function setQty(index, qty) {
+    const i = Number(index);
+    if (!items[i]) return;
+    const q = Math.max(0, Number(qty) || 0);
+    if (q === 0) {
+      items.splice(i, 1);
+    } else {
+      items[i].qty = q;
+    }
+  }
+
+  function changeQty(index, delta) {
+    const i = Number(index);
+    if (!items[i]) return;
+    setQty(i, items[i].qty + delta);
   }
 
   function remove(index) {
@@ -30,8 +60,12 @@ window.ForestCart = (function () {
     return items.slice();
   }
 
+  function count() {
+    return items.reduce((s, i) => s + i.qty, 0);
+  }
+
   function total() {
-    return items.reduce((sum, item) => sum + item.preco, 0);
+    return items.reduce((s, i) => s + i.preco * i.qty, 0);
   }
 
   function isEmpty() {
@@ -41,7 +75,20 @@ window.ForestCart = (function () {
   function buildWhatsAppMessage(extra) {
     const cfg = window.FOREST_CONFIG || {};
     const linhas = items
-      .map((item, i) => i + 1 + ". " + item.nome + " - " + money(item.preco))
+      .map(function (item, i) {
+        const q = item.qty > 1 ? item.qty + "x " : "";
+        const det = item.detalhe ? " (" + item.detalhe + ")" : "";
+        return (
+          i +
+          1 +
+          ". " +
+          q +
+          item.nome +
+          det +
+          " - " +
+          money(item.preco * item.qty)
+        );
+      })
       .join("\n");
     const tot = total();
     const e = extra || {};
@@ -68,14 +115,17 @@ window.ForestCart = (function () {
   }
 
   return {
-    add,
-    remove,
-    clear,
-    list,
-    total,
-    isEmpty,
-    money,
-    buildWhatsAppMessage,
-    whatsappUrl,
+    add: add,
+    remove: remove,
+    setQty: setQty,
+    changeQty: changeQty,
+    clear: clear,
+    list: list,
+    count: count,
+    total: total,
+    isEmpty: isEmpty,
+    money: money,
+    buildWhatsAppMessage: buildWhatsAppMessage,
+    whatsappUrl: whatsappUrl,
   };
 })();
