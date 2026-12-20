@@ -85,7 +85,7 @@ window.ForestCart = (function () {
 
   /**
    * Monta a mensagem do pedido para WhatsApp
-   * extra: { nome, entrega, pagamento, pago, obs }
+   * extra: { nome, entrega, endereco, complemento, cidade, telefone, pagamento, pago, obs }
    */
   function buildWhatsAppMessage(extra) {
     const cfg = window.FOREST_CONFIG || {};
@@ -115,10 +115,20 @@ window.ForestCart = (function () {
     let msg = "🛒 *NOVO PEDIDO — Forest Berry*\n\n";
 
     if (e.nome) msg += "👤 *Nome:* " + e.nome + "\n";
+    if (e.telefone) msg += "📞 *Telefone:* " + e.telefone + "\n";
     msg += "📦 *Tipo:* " + (e.entrega || "Retirada") + "\n";
+
     if (isDelivery) {
+      msg += "📍 *Endereço:* " + (e.endereco || "—") + "\n";
+      if (e.complemento) msg += "   Complemento: " + e.complemento + "\n";
+      if (e.cidade) msg += "   Cidade: " + e.cidade + "\n";
+      if (e.mapsValidado) {
+        msg += "   ✓ Validado no Google Maps\n";
+        if (e.mapsLink) msg += "   Mapa: " + e.mapsLink + "\n";
+      }
       msg += "🚚 *Taxa de entrega:* " + money(fee) + "\n";
     }
+
     msg += "\n*Itens do pedido:*\n" + linhas + "\n";
 
     msg += "\n───────────────\n";
@@ -137,6 +147,7 @@ window.ForestCart = (function () {
       if (e.pago) {
         msg += "✅ *Status: JÁ PAGO via Pix*\n";
         msg += "Chave Pix usada: " + (cfg.pixKey || "") + "\n";
+        msg += "Valor pago: " + money(tot) + "\n";
         msg += "(Cliente confirma que pagou. Conferir comprovante.)\n";
       } else {
         msg += "⏳ *Status: A PAGAR via Pix*\n";
@@ -150,6 +161,7 @@ window.ForestCart = (function () {
     } else if (pag === "Mercado Pago") {
       if (e.pago) {
         msg += "✅ *Status: JÁ PAGO via Mercado Pago*\n";
+        msg += "Valor pago: " + money(tot) + "\n";
       } else {
         msg += "⏳ *Status: A PAGAR via Mercado Pago*\n";
         if (cfg.mpPaymentLink) {

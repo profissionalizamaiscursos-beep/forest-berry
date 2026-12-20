@@ -18,11 +18,16 @@
     <span class="brand-text">Forest <em>Berry</em></span>
   </a>
   <div class="nav-links">
-    <a href="#cardapio">Cardápio</a>
-    <a href="#pedido" class="nav-cart">Carrinho <span class="badge" id="cart-badge" hidden>0</span></a>
     <a class="btn primary whats-nav" data-wa href="https://wa.me/5513988647645" target="_blank" rel="noopener">Pedir agora</a>
   </div>
 </nav>
+
+<div class="main-tabs" role="tablist" aria-label="Seções do site">
+  <button type="button" role="tab" data-view-tab="cardapio" aria-selected="true">🍇 Cardápio</button>
+  <button type="button" role="tab" data-view-tab="pagamento" aria-selected="false">💳 Pagamento <span class="badge" id="cart-badge" hidden>0</span></button>
+</div>
+
+<main class="view active" id="view-cardapio" data-view="cardapio">
 
 <header class="hero-forest band">
   <div class="leaf-deco leaf-tl" aria-hidden="true"></div>
@@ -33,7 +38,7 @@
       <h1><span class="script-brand">Forest Berry</span><span class="hero-sub">Sabor de verdade, no tamanho certo</span></h1>
       <p class="lede">Monte seu açaí do jeito que você gosta, escolha lanches e envie o pedido pronto pelo WhatsApp. Delivery todos os dias.</p>
       <div class="actions">
-        <a class="btn primary" href="#cardapio">Ver cardápio</a>
+        <a class="btn primary" href="#cardapio" data-go="cardapio">Ver cardápio</a>
         <a class="btn green-btn" data-wa href="https://wa.me/5513988647645" target="_blank" rel="noopener">WhatsApp</a>
       </div>
       <div class="trust-row">
@@ -131,11 +136,17 @@
   </div>
   <ol class="steps">
     <li><h3>Escolha</h3><p>Monte seu açaí ou adicione lanches, bebidas e extras.</p></li>
-    <li><h3>Finalize</h3><p>Informe nome, forma de pagamento e se já pagou (Pix).</p></li>
+    <li><h3>Pague</h3><p>Na aba Pagamento, informe seus dados e pague por Pix ou Mercado Pago.</p></li>
     <li><h3>Envie</h3><p>Abra o pedido pronto no WhatsApp com valor e status de pagamento.</p></li>
   </ol>
 </section>
 
+<div class="go-pay band">
+  <button type="button" class="btn primary" data-go="pagamento">Ir para o pagamento →</button>
+</div>
+</main>
+
+<main class="view" id="view-pagamento" data-view="pagamento" hidden>
 <section class="band" id="pedido">
   <div class="order-layout">
     <div class="section-heading">
@@ -145,7 +156,7 @@
     </div>
     <div class="card order-box">
       <h3>🛒 Carrinho de compras</h3>
-      <div id="itens-pedido"><p class="empty">Seu pedido está vazio. Escolha um item acima.</p></div>
+      <div id="itens-pedido"><p class="empty">Seu pedido está vazio. Escolha um item no cardápio.</p></div>
 
       <label class="field" for="nome-cliente">Seu nome
         <input type="text" id="nome-cliente" placeholder="Como devemos te chamar?" autocomplete="name">
@@ -224,7 +235,7 @@
         <p class="muted" id="mp-help">Pague com cartão ou Pix no checkout seguro do Mercado Pago. O valor do pedido é enviado automaticamente.</p>
         <div class="row" style="margin-top:.5rem;flex-wrap:wrap;gap:.5rem">
           <button type="button" class="primary" id="btn-mp-pagar">Pagar agora no Mercado Pago</button>
-          <a class="btn mp-link" id="mp-link" href="#" target="_blank" rel="noopener" hidden>Link alternativo</a>
+          <a class="btn mp-link" id="mp-link" href="#" target="_blank" rel="noopener" hidden>Abrir link do Mercado Pago</a>
         </div>
         <p class="status" id="mp-status" role="status" style="margin-top:.5rem"></p>
         <div id="walletBrick_container"></div>
@@ -264,6 +275,11 @@
   </div>
 </section>
 
+<div class="go-pay band">
+  <button type="button" class="btn" data-go="cardapio">← Voltar ao cardápio</button>
+</div>
+</main>
+
 <section class="band closing" id="contato">
   <p class="eyebrow">Forest Berry</p>
   <h2>Uma noite mais gostosa começa aqui.</h2>
@@ -275,7 +291,7 @@
 </section>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<a class="cart-float" id="cart-float" href="#pedido">
+<a class="cart-float" id="cart-float" href="#pagamento" data-go="pagamento">
   <span class="cart-float-count" id="cart-float-count">0</span>
   <span>Ver carrinho</span>
   <span class="cart-float-total">R$ 0,00</span>

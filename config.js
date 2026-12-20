@@ -16,9 +16,32 @@ window.FOREST_CONFIG = {
   // Taxa de entrega padrão (R$)
   deliveryFee: 8,
 
-  // Mercado Pago (opcional — exige backend para checkout completo)
+  // —— Google Maps (OPCIONAL) ——
+  // Deixe vazio = endereço 100% manual e gratuito (recomendado).
+  // Se preencher a chave, ativa autocomplete do Google Places.
+  // Crie em: https://console.cloud.google.com/ (Maps JS + Places API)
+  googleMapsApiKey: "",
+
+  // Região prioritária do autocomplete (só se a chave estiver preenchida)
+  mapsCountry: "br",
+  mapsBounds: {
+    // Centro aproximado de Santos-SP
+    lat: -23.9618,
+    lng: -46.3322,
+    radiusKm: 25,
+  },
+
+  // —— Mercado Pago (checkout automático) ——
+  // Public Key fica no frontend (pode expor)
+  // Access Token NÃO vai no frontend — use variável de ambiente no servidor
+  // Dashboard: https://www.mercadopago.com.br/developers/panel/app
   mpPublicKey: "",
-  mpPaymentLink: "",
+  // URL da função que cria a preferência (após deploy)
+  // Vercel: "/api/create-preference"
+  // Netlify: "/.netlify/functions/create-preference"
+  mpApiUrl: "/api/create-preference",
+  // Link estático de fallback (se a API não estiver configurada)
+  mpPaymentLink: "https://link.mercadopago.com.br/forestberry",
 
   // Textos da loja
   storeName: "Forest Berry",

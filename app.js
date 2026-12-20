@@ -18,6 +18,11 @@
     status: document.getElementById("status"),
     nome: document.getElementById("nome-cliente"),
     entrega: document.getElementById("tipo-entrega"),
+    enderecoBox: document.getElementById("endereco-box"),
+    enderecoRua: document.getElementById("endereco-rua"),
+    enderecoComplemento: document.getElementById("endereco-complemento"),
+    enderecoCidade: document.getElementById("endereco-cidade"),
+    enderecoTelefone: document.getElementById("endereco-telefone"),
     pagoPix: document.getElementById("pago-pix"),
     pagoBox: document.getElementById("pago-box"),
     acaiResumo: document.getElementById("acai-resumo"),
@@ -28,6 +33,9 @@
     sizeSelect: document.getElementById("size-select"),
     pixBox: document.getElementById("pix-box"),
     mpBox: document.getElementById("mp-box"),
+    mpLink: document.getElementById("mp-link"),
+    mpHelp: document.getElementById("mp-help"),
+    mpStatus: document.getElementById("mp-status"),
     pixKey: document.getElementById("pix-chave-exibida"),
     pixCode: document.getElementById("pix-copia-cola"),
     pixQr: document.getElementById("pix-qr"),
@@ -38,6 +46,11 @@
 
   function isDelivery() {
     return el.entrega && el.entrega.value === "Entrega";
+  }
+
+  function toggleEndereco() {
+    const delivery = isDelivery();
+    if (el.enderecoBox) el.enderecoBox.hidden = !delivery;
   }
 
   function status(msg) {
@@ -68,6 +81,61 @@
       if (totalEl) totalEl.textContent = cart.money(cart.total(isDelivery()));
     }
   }
+
+  function ajustarAbas() {
+    const nav = document.querySelector(".site-nav");
+    const tabs = document.querySelector(".main-tabs");
+    if (nav && tabs) tabs.style.top = nav.offsetHeight + "px";
+  }
+  window.addEventListener("resize", ajustarAbas);
+  window.addEventListener("load", ajustarAbas);
+
+  function mostrarView(view, scroll) {
+    if (view !== "pagamento") view = "cardapio";
+    document.querySelectorAll("[data-view]").forEach(function (v) {
+      const on = v.dataset.view === view;
+      v.hidden = !on;
+      v.classList.toggle("active", on);
+    });
+    document.querySelectorAll("[data-view-tab]").forEach(function (b) {
+      b.setAttribute("aria-selected", String(b.dataset.viewTab === view));
+    });
+    if (scroll !== false) window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
+  function viewDoHash() {
+    return location.hash === "#pagamento" || location.hash === "#pedido"
+      ? "pagamento"
+      : "cardapio";
+  }
+
+  function irPara(view) {
+    mostrarView(view);
+    if (location.hash !== "#" + view) history.pushState(null, "", "#" + view);
+  }
+
+  window.addEventListener("popstate", function () {
+    mostrarView(viewDoHash(), false);
+  ajustarAbas();
+  });
+  window.addEventListener("hashchange", function () {
+    var h = location.hash;
+    if (h === "#cardapio" || h === "#pagamento" || h === "#pedido") {
+      mostrarView(viewDoHash());
+    }
+  });
+
+  document.querySelectorAll("[data-view-tab]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      irPara(b.dataset.viewTab);
+    });
+  });
+  document.querySelectorAll("[data-go]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      irPara(a.dataset.go);
+    });
+  });
 
   function ativarCategoria(cat) {
     document.querySelectorAll("[data-tab]").forEach(function (b) {
@@ -299,6 +367,31 @@
     if (el.mpBox) el.mpBox.classList.toggle("visible", pag === "Mercado Pago");
     if (el.pagoBox) el.pagoBox.hidden = pag !== "Pix" && pag !== "Mercado Pago";
     if (pag === "Pix") atualizarPixUI();
+    if (pag === "Mercado Pago") {
+      const mp = window.ForestMP;
+      const hasApi = mp && mp.isConfigured();
+      const hasLink = mp && mp.hasFallbackLink();
+      if (el.mpHelp) {
+        if (hasApi) {
+          el.mpHelp.textContent =
+            "Clique em “Pagar agora” para abrir o checkout do Mercado Pago com o valor exato do pedido (cartão ou Pix). Depois marque “já paguei” e envie no WhatsApp.";
+        } else if (hasLink) {
+          el.mpHelp.textContent =
+            "Clique em “Pagar agora” para abrir o link do Mercado Pago da Forest Berry. Informe o valor total do pedido (" + cart.money(cart.total(isDelivery())) + ") ao pagar. Depois marque “já paguei” e envie no WhatsApp.";
+        } else {
+          el.mpHelp.textContent =
+            "Configure mpPublicKey e faça o deploy da API (Vercel/Netlify) ou use mpPaymentLink em js/config.js. Enquanto isso, use Pix.";
+        }
+      }
+      if (el.mpLink) {
+        if (hasLink) {
+          el.mpLink.href = cfg.mpPaymentLink;
+          el.mpLink.hidden = false;
+        } else {
+          el.mpLink.hidden = true;
+        }
+      }
+    }
   }
 
   function atualizarTotais() {
@@ -407,13 +500,143 @@
   }
 
   function coletarExtras() {
+    const maps = window.ForestMaps;
+    const place = maps && maps.getPlace ? maps.getPlace() : null;
+    let mapsLink = "";
+    if (place && place.lat != null && place.lng != null) {
+      mapsLink =
+        "https://www.google.com/maps/search/?api=1&query=" +
+        encodeURIComponent(place.lat + "," + place.lng);
+    } else if (place && place.placeId) {
+      mapsLink =
+        "https://www.google.com/maps/search/?api=1&query_place_id=" +
+        encodeURIComponent(place.placeId);
+    }
     return {
       nome: el.nome ? el.nome.value.trim() : "",
       entrega: el.entrega ? el.entrega.value : "Retirada",
+      endereco: el.enderecoRua ? el.enderecoRua.value.trim() : "",
+      complemento: el.enderecoComplemento
+        ? el.enderecoComplemento.value.trim()
+        : "",
+      cidade: el.enderecoCidade ? el.enderecoCidade.value.trim() : "",
+      telefone: el.enderecoTelefone ? el.enderecoTelefone.value.trim() : "",
       pagamento: getPagamento(),
       pago: el.pagoPix ? el.pagoPix.checked : false,
       obs: el.observacoes ? el.observacoes.value.trim() : "",
+      mapsValidado: maps && maps.isEnabled() ? maps.isValidated() : false,
+      mapsLink: mapsLink,
     };
+  }
+
+  function validarPedido() {
+    if (cart.isEmpty()) {
+      status("Adicione pelo menos um item antes de enviar.");
+      return false;
+    }
+    if (isDelivery()) {
+      const rua = el.enderecoRua ? el.enderecoRua.value.trim() : "";
+      const cidade = el.enderecoCidade ? el.enderecoCidade.value.trim() : "";
+      if (!rua || rua.length < 5) {
+        status("Informe o endereço de entrega (rua, número e bairro).");
+        if (el.enderecoRua) el.enderecoRua.focus();
+        return false;
+      }
+      if (!cidade || cidade.length < 2) {
+        status("Informe a cidade de entrega.");
+        if (el.enderecoCidade) el.enderecoCidade.focus();
+        return false;
+      }
+      // Validação leve e gratuita (sem API): só formato básico de telefone, se preenchido
+      const tel = el.enderecoTelefone ? el.enderecoTelefone.value.trim() : "";
+      if (tel) {
+        const digits = tel.replace(/\D/g, "");
+        if (digits.length < 10 || digits.length > 13) {
+          status("Telefone parece incompleto. Use DDD + número (ex.: 13999999999).");
+          if (el.enderecoTelefone) el.enderecoTelefone.focus();
+          return false;
+        }
+      }
+      // Google Maps é opcional — se a chave existir e o usuário escolher da lista, ok;
+      // mas o pedido NÃO é bloqueado sem validação Google (100% grátis).
+    }
+    return true;
+  }
+
+  async function pagarMercadoPago() {
+    const mpStatus = el.mpStatus;
+    function setMp(msg) {
+      if (mpStatus) mpStatus.textContent = msg;
+      status(msg);
+    }
+    if (cart.isEmpty()) {
+      setMp("Adicione itens ao carrinho antes de pagar.");
+      return;
+    }
+    if (!validarPedido()) return;
+
+    const mp = window.ForestMP;
+    if (!mp) {
+      setMp("Módulo Mercado Pago não carregado.");
+      return;
+    }
+
+    const extras = coletarExtras();
+    const tot = cart.total(isDelivery());
+    const items = cart.list().map(function (it) {
+      return {
+        title: it.nome + (it.detalhe ? " (" + it.detalhe + ")" : ""),
+        quantity: it.qty,
+        unit_price: it.preco,
+      };
+    });
+    if (isDelivery() && cart.deliveryFee(true) > 0) {
+      items.push({
+        title: "Taxa de entrega",
+        quantity: 1,
+        unit_price: cart.deliveryFee(true),
+      });
+    }
+
+    if (mp.isConfigured()) {
+      setMp("Abrindo checkout Mercado Pago…");
+      try {
+        await mp.checkout({
+          items: items,
+          total: tot,
+          payer: {
+            name: extras.nome,
+            phone: extras.telefone,
+          },
+          reference: "FB-" + Date.now(),
+          description: "Pedido Forest Berry",
+        });
+        setMp(
+          "Checkout aberto. Após pagar, marque “já paguei” e envie pelo WhatsApp."
+        );
+        if (el.pagoPix) el.pagoPix.focus();
+      } catch (err) {
+        setMp(
+          "Não foi possível abrir o checkout: " +
+            (err.message || "erro") +
+            ". Tente o link alternativo ou Pix."
+        );
+        if (mp.hasFallbackLink()) mp.openFallback();
+      }
+      return;
+    }
+
+    if (mp.hasFallbackLink()) {
+      mp.openFallback();
+      setMp(
+        "Link de pagamento aberto. Após pagar, marque “já paguei” e envie o pedido."
+      );
+      return;
+    }
+
+    setMp(
+      "Configure Mercado Pago em js/config.js (mpPublicKey + API) ou mpPaymentLink."
+    );
   }
 
   function adicionarAoCarrinho(item) {
@@ -524,10 +747,7 @@
   const copiar = document.getElementById("copiar");
   if (copiar) {
     copiar.addEventListener("click", async function () {
-      if (cart.isEmpty()) {
-        status("Adicione pelo menos um item antes de copiar.");
-        return;
-      }
+      if (!validarPedido()) return;
       try {
         await navigator.clipboard.writeText(
           cart.buildWhatsAppMessage(coletarExtras())
@@ -542,10 +762,7 @@
   const enviar = document.getElementById("enviar-whatsapp");
   if (enviar) {
     enviar.addEventListener("click", function () {
-      if (cart.isEmpty()) {
-        status("Adicione pelo menos um item antes de enviar.");
-        return;
-      }
+      if (!validarPedido()) return;
       const msg = cart.buildWhatsAppMessage(coletarExtras());
       window.open(cart.whatsappUrl(msg), "_blank", "noopener,noreferrer");
       status("WhatsApp aberto. Confira o pedido antes de enviar.");
@@ -575,13 +792,15 @@
 
   if (el.entrega) {
     el.entrega.addEventListener("change", function () {
+      toggleEndereco();
       atualizarTotais();
     });
   }
 
-  if (el.pagoPix) {
-    el.pagoPix.addEventListener("change", function () {
-      // só atualiza a mensagem no envio
+  const btnMp = document.getElementById("btn-mp-pagar");
+  if (btnMp) {
+    btnMp.addEventListener("click", function () {
+      pagarMercadoPago();
     });
   }
 
@@ -601,5 +820,12 @@
   calcularAcai();
   atualizarPedido();
   mostrarMetodoPagamento();
+  toggleEndereco();
   ativarCategoria("acai");
+  mostrarView(viewDoHash(), false);
+  ajustarAbas();
+
+  if (window.ForestMaps) {
+    window.ForestMaps.setup();
+  }
 })();
