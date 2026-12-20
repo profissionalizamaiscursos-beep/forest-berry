@@ -1,0 +1,6 @@
+Coloque aqui (opcional):
+- logo-forest-berry.png
+- cardapio-acai.jpg
+- cardapio-lanches.jpg
+
+Sem as imagens o site funciona normalmente.
